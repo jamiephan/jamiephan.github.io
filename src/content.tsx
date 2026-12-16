@@ -217,6 +217,18 @@ export const sections: Section[] = [
           "A self-contained file and text sharing app for local networks, distributed as a single binary backed by SQLite, with multicast DNS discovery so devices find it automatically.",
       },
       {
+        name: "openwebcontainer",
+        url: "https://owc-demo.jamiephan.net/",
+        sourceUrl: gh("openwebcontainer"),
+        description: (
+          <>
+            Runs Node.js programs, <code>npm install</code>, a shell and real dev servers inside a
+            browser tab. The kernel is written in Rust and compiled to WebAssembly, with an API
+            compatible with the core of <a href="https://webcontainers.io/">WebContainers</a>.
+          </>
+        ),
+      },
+      {
         name: "cf-bnet-version",
         url: gh("cf-bnet-version"),
         description: (
