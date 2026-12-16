@@ -57,6 +57,8 @@
   scrollbar-color: rgb(160 190 255 / 0.35) var(--color-bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ---------- Minimal reset ---------- */
@@ -103,6 +105,12 @@ button {
   color: inherit;
 }
 
+button,
+a,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
 ::selection {
   color: #fff;
   background: rgb(150 120 255 / 0.55);
@@ -144,12 +152,14 @@ a {
     background-size 150ms,
     text-shadow 150ms;
 
-  &:hover {
-    color: var(--color-link-hover);
-    background-size: 100% 2px;
-    text-shadow:
-      0 0 0.6em rgb(127 249 255 / 0.65),
-      0 1px 3px rgb(0 0 0 / 0.8);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-link-hover);
+      background-size: 100% 2px;
+      text-shadow:
+        0 0 0.6em rgb(127 249 255 / 0.65),
+        0 1px 3px rgb(0 0 0 / 0.8);
+    }
   }
 }
 
@@ -315,6 +325,90 @@ kbd {
   }
 }
 
+/*
+ * Contact and profile links: small text links tucked into the top corner of the first screen,
+ * clear of Earth and the name. They scroll away with the hero.
+ */
+.hero__links {
+  position: absolute;
+  inset-block-start: max(1rem, env(safe-area-inset-top, 0px));
+  inset-inline-end: var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+
+  & a {
+    display: inline-flex;
+    align-items: center;
+    /* A comfortable tap target without a visible box. */
+    min-block-size: 2.75rem;
+    color: var(--color-muted);
+    background-position: 0 calc(50% + 0.75em);
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-link-hover);
+      }
+    }
+  }
+
+  /* Phones: centred across the top, so it never crowds the corner on a narrow screen. */
+  @media (width < 30rem) {
+    inset-inline: var(--gutter);
+    justify-content: center;
+  }
+}
+
+/* A quiet hint that there's more below: a label over a line with a light running down it. */
+.hero {
+  position: relative;
+}
+
+.hero__scroll-cue {
+  position: absolute;
+  inset-block-end: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  opacity: 0.75;
+  pointer-events: none;
+  user-select: none;
+
+  &::after {
+    content: "";
+    inline-size: 1px;
+    block-size: 2.5rem;
+    background: linear-gradient(transparent, var(--color-cyan), transparent) 0 -1.25rem / 100%
+      1.25rem no-repeat rgb(160 190 255 / 0.2);
+    animation: scroll-cue 2.4s ease-in-out infinite;
+  }
+
+  /* Too cramped on short screens, where it would crowd the name. */
+  @media (height < 36rem) {
+    display: none;
+  }
+}
+
+@keyframes scroll-cue {
+  from {
+    background-position: 0 -1.25rem;
+  }
+  to {
+    background-position: 0 2.5rem;
+  }
+}
+
 main {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -424,8 +518,15 @@ main {
     pointer-events: none;
   }
 
+  /* Lets the skills list switch to side-by-side lanes when the panel itself is wide enough. */
+  container-type: inline-size;
+
   & > * + * {
     margin-block-start: 1em;
+  }
+
+  & > .panel__header + * {
+    margin-block-start: 1.25em;
   }
 
   & h2 {
@@ -497,9 +598,170 @@ main {
   color: var(--color-muted);
 }
 
+/* "01 / 04" above each section title, in the same mission-log type as the hero tagline. */
+.panel__header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.panel__index {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+  color: var(--color-cyan);
+}
+
+.panel__index-total {
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+
+/* Skill tags: quiet, one colour, so the categories carry the hierarchy. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    padding: 0.15em 0.65em;
+    font-size: 0.82em;
+    line-height: 1.5;
+    color: var(--color-text);
+    background: rgb(160 190 255 / 0.07);
+    border: 1px solid rgb(160 190 255 / 0.2);
+    border-radius: 999px;
+    text-shadow: none;
+  }
+}
+
+/*
+ * Wide panels: each category becomes a lane, label on the left and tags on the right, with
+ * hairlines between. The glowing node stays; the rail isn't needed when rows are this short.
+ */
+@container (width >= 32rem) {
+  .entries--skills {
+    gap: 0;
+
+    & .entry {
+      display: grid;
+      grid-template-columns: 10rem minmax(0, 1fr);
+      gap: 1rem;
+      padding-block: 0.65em;
+      border-block-start: 1px solid rgb(160 190 255 / 0.1);
+
+      &:first-child {
+        border-block-start: 0;
+        padding-block-start: 0;
+      }
+
+      &::before {
+        display: none;
+      }
+
+      &::after {
+        inset-block-start: calc(0.65em + 0.4em);
+      }
+
+      &:first-child::after {
+        inset-block-start: 0.4em;
+      }
+    }
+
+    & .entry__title {
+      margin: 0;
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+  }
+}
+
+/* Project name (links to the project) with a small arrow, and a "Source" pill beside it. */
+.project__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 0.75em;
+}
+
+.inline-icon {
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  /* Matches the bold project names it sits beside. */
+  & * {
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.project__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.project__arrow {
+  opacity: 0.7;
+  transition:
+    translate 150ms ease-out,
+    opacity 150ms;
+}
+
+@media (hover: hover) {
+  .project__link:hover .project__arrow {
+    opacity: 1;
+    translate: 0.12em -0.12em;
+  }
+}
+
 .project__source {
-  font-size: 0.8em;
-  font-weight: 400;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.15em 0.6em;
+  font-size: 0.68em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-muted);
+  text-shadow: none;
+  /* The pill's edge is the affordance, so no gradient underline here. */
+  background: rgb(160 190 255 / 0.06);
+  border: 1px solid rgb(160 190 255 / 0.25);
+  border-radius: 999px;
+  transition:
+    color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+
+  /* The hit area, grown past the small pill without changing the layout. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 50% -0.25rem auto;
+    block-size: 2.75rem;
+    translate: 0 -50%;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-text);
+      background-size: auto;
+      border-color: var(--control-border-hover);
+      box-shadow: var(--glow-cyan);
+      text-shadow: none;
+    }
+  }
 }
 
 .footer {
@@ -536,9 +798,15 @@ main {
 
 /* ---------- Buttons ---------- */
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
   min-height: 2.75rem;
   padding: 0.5rem 1.1rem;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   background: var(--control-surface);
   border: 1px solid var(--control-border);
   border-radius: 999px;
@@ -548,16 +816,117 @@ main {
     background-color 150ms,
     border-color 150ms,
     box-shadow 150ms,
-    filter 150ms;
+    filter 150ms,
+    scale 100ms ease-out;
 
-  &:hover {
-    background-color: var(--control-surface-hover);
-    border-color: var(--control-border-hover);
-    box-shadow: var(--control-highlight), var(--glow-cyan);
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--control-surface-hover);
+      border-color: var(--control-border-hover);
+      box-shadow: var(--control-highlight), var(--glow-cyan);
+    }
   }
 
+  /* A small press, so taps and clicks feel physical. */
   &:active {
     filter: brightness(0.9);
+    scale: 0.96;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Links styled as buttons: no gradient underline or link colour, the pill is the affordance. */
+a.button {
+  color: var(--color-text);
+  background-size: auto;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-text);
+      background-size: auto;
+      text-shadow: none;
+    }
+  }
+}
+
+/*
+ * A keycap for the button's shortcut. Only where there's a keyboard to press it on; touch
+ * screens get the plain label.
+ */
+.button__key {
+  display: none;
+  padding: 0.1em 0.4em;
+  font-size: 0.72em;
+  font-weight: 500;
+  line-height: 1.2;
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 0.35em;
+  box-shadow: none;
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button__key {
+    display: inline-block;
+  }
+}
+
+/*
+ * Paired buttons (roll left/right, zoom out/in) joined into one segmented pill: inner edges
+ * square, borders overlapped so there's a single hairline between them.
+ */
+.button-group {
+  display: inline-flex;
+  /* A fieldset, for its group semantics; none of its default box. */
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+
+  /* `-of-type`, not `-child`: the group's (hidden) legend comes first. */
+  & > .button {
+    position: relative;
+  }
+
+  & > .button:hover,
+  & > .button:focus-visible {
+    z-index: 1;
+  }
+
+  & > .button:not(:first-of-type) {
+    margin-inline-start: -1px;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  & > .button:not(:last-of-type) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /*
+   * Optical balance: an end with one round and one square side has its visual centre nearer
+   * the square side. Widen each end on its round side only, so the icon sits centred in what
+   * the eye reads as the button.
+   */
+  & > .button.button--icon {
+    --round-side: 0.375rem;
+
+    min-inline-size: calc(var(--control-size) + var(--round-side));
+  }
+
+  & > .button.button--icon:first-of-type {
+    padding-inline-start: var(--round-side);
+  }
+
+  & > .button.button--icon:last-of-type {
+    padding-inline-end: var(--round-side);
   }
 }
 
@@ -569,12 +938,19 @@ main {
   border-color: transparent;
   box-shadow: var(--glow-accent);
 
-  &:hover {
-    background-color: transparent;
-    border-color: transparent;
-    filter: brightness(1.1);
-    box-shadow: var(--glow-accent-hover);
+  @media (hover: hover) {
+    &:hover {
+      background-color: transparent;
+      border-color: transparent;
+      filter: brightness(1.1);
+      box-shadow: var(--glow-accent-hover);
+    }
   }
+}
+
+a.button--primary,
+a.button--primary:hover {
+  color: var(--color-on-accent);
 }
 
 /* ---------- Explore mode ---------- */
@@ -584,7 +960,7 @@ main {
    * the focus picker and the Sun slider), so each row lines up: compact, to leave room for
    * the view, and bigger on touch screens.
    */
-  --control-size: 2.25rem;
+  --control-size: 2.5rem;
   /* Inset of the picker's chips inside its pill, so the pill is exactly --control-size tall. */
   --control-inset: 3px;
 
@@ -611,6 +987,20 @@ main {
   opacity: 0.45;
   pointer-events: none;
   transition: opacity 150ms;
+}
+
+/*
+ * The explore and flight controls fade in as the page fades out, rather than popping in.
+ * Opacity only: a transform here would make this the containing block for the fixed corner
+ * buttons and pull them out of the corners.
+ */
+.explore-controls,
+.flight-controls {
+  transition: opacity 300ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
 }
 
 .explore-controls {
@@ -673,7 +1063,8 @@ main {
     background-color 150ms,
     color 150ms,
     box-shadow 150ms,
-    filter 150ms;
+    filter 150ms,
+    scale 100ms ease-out;
 
   /* The radio stays in the accessibility tree and keeps native arrow-key behaviour. */
   & input {
@@ -684,10 +1075,12 @@ main {
     cursor: inherit;
   }
 
-  &:hover {
-    color: var(--color-text);
-    background-color: var(--control-surface-hover);
-    box-shadow: inset 0 0 0 1px var(--control-border-hover);
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-text);
+      background-color: var(--control-surface-hover);
+      box-shadow: inset 0 0 0 1px var(--control-border-hover);
+    }
   }
 
   &:has(:checked) {
@@ -696,13 +1089,16 @@ main {
     box-shadow: var(--glow-accent);
   }
 
-  &:has(:checked):hover {
-    filter: brightness(1.1);
-    box-shadow: var(--glow-accent-hover);
+  @media (hover: hover) {
+    &:has(:checked):hover {
+      filter: brightness(1.1);
+      box-shadow: var(--glow-accent-hover);
+    }
   }
 
   &:active {
     filter: brightness(0.9);
+    scale: 0.96;
   }
 
   &:has(:focus-visible) {
@@ -732,9 +1128,11 @@ main {
     border-color 150ms,
     box-shadow 150ms;
 
-  &:hover {
-    border-color: var(--control-border-hover);
-    box-shadow: var(--control-highlight), var(--glow-cyan);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--control-border-hover);
+      box-shadow: var(--control-highlight), var(--glow-cyan);
+    }
   }
 
   & input {
@@ -816,6 +1214,13 @@ main {
   }
 }
 
+/* Narrow phones: slimmer text buttons, so the whole row fits on one line at the touch size. */
+@media (width < 26rem) {
+  .explore-controls .explore-actions > .button {
+    padding-inline: 0.7rem;
+  }
+}
+
 .button--icon,
 .explore-controls .button--icon,
 .flight-controls .button--icon {
@@ -843,8 +1248,14 @@ main {
   margin-inline: auto;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
   stroke-linecap: round;
+  stroke-linejoin: round;
+
+  /* 2px on screen beside the semibold labels, whether the icon is drawn on a 16 or 24 grid. */
+  & * {
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
 }
 
 .button-icon__dot {
@@ -867,12 +1278,18 @@ main {
 
   /*
    * On short screens only the controls list scrolls: the heading and buttons stay put, so the
-   * dialog never looks cut off part-way down. (Only when open, so the UA can still hide it.)
+   * dialog never looks cut off part-way down.
+   *
+   * Only `display` waits for [open], so the UA can still hide the closed dialog. The rest of the
+   * layout is unconditional: on close, [open] goes at once but the dialog stays on screen for
+   * its fade-out (`display` transitions as allow-discrete, below), and it must keep its column
+   * layout for those frames rather than drop back to a squashed row.
    */
+  flex-direction: column;
+  overflow: hidden;
+
   &[open] {
     display: flex;
-    flex-direction: column;
-    overflow: hidden;
   }
 
   &:modal {
@@ -890,6 +1307,7 @@ main {
   }
 
   & h2 {
+    padding-inline-end: 2.75rem;
     font-size: 1.5rem;
 
     &::after {
@@ -904,7 +1322,7 @@ main {
     }
   }
 
-  & form {
+  & .explore-dialog__actions {
     display: flex;
     /* When the buttons don't fit side by side, stack them with the main action on top. */
     flex-wrap: wrap-reverse;
@@ -912,8 +1330,71 @@ main {
   }
 
   /* Share the row, or each take the full width once stacked. */
-  & form .button {
+  & .explore-dialog__actions .button {
     flex: 1 1 10rem;
+  }
+
+  /* Opens with a short rise and fade; closes the same way where the browser can animate it. */
+  opacity: 0;
+  translate: 0 0.25rem;
+  transition:
+    opacity 200ms ease-out,
+    translate 200ms ease-out,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 200ms ease-out,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* The X in the top corner, level with the heading. */
+.explore-dialog__dismiss {
+  position: absolute;
+  inset-block-start: clamp(0.75rem, 3vw, 1.25rem);
+  inset-inline-end: clamp(0.75rem, 3vw, 1.25rem);
+  margin: 0;
+
+  /* Out of the flow, so the heading after it shouldn't be spaced as if it followed something. */
+  & + * {
+    margin-block-start: 0;
+  }
+
+  & .button {
+    color: var(--color-muted);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--color-text);
+        background: var(--control-surface-hover);
+        border-color: var(--control-border);
+      }
+    }
   }
 }
 
@@ -932,10 +1413,10 @@ main {
   padding-inline-end: 0.25rem;
 
   & > div {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.15rem 1rem;
     padding-block: 0.4rem;
     border-block-end: 1px solid rgb(160 190 255 / 0.12);
   }
@@ -946,6 +1427,18 @@ main {
 
   & dd {
     color: var(--color-muted);
+    text-align: end;
+  }
+
+  /* Phones: every row stacks the same way, rather than only the ones that happen to wrap. */
+  @media (width < 30rem) {
+    & > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    & dd {
+      text-align: start;
+    }
   }
 }
 
@@ -1001,9 +1494,11 @@ main {
       box-shadow 150ms;
   }
 
-  &:hover .flight-controls__hint {
-    border-color: var(--control-border-hover);
-    box-shadow: var(--control-highlight), var(--glow-cyan);
+  @media (hover: hover) {
+    &:hover .flight-controls__hint {
+      border-color: var(--control-border-hover);
+      box-shadow: var(--control-highlight), var(--glow-cyan);
+    }
   }
 }
 
@@ -1159,6 +1654,16 @@ main {
     background: CanvasText;
   }
 
+  .tags li,
+  .project__source,
+  .button__key {
+    border-color: CanvasText;
+  }
+
+  .hero__scroll-cue {
+    display: none;
+  }
+
   /* Background images may be dropped in high contrast, so use a real underline. */
   a {
     text-decoration: underline;
@@ -1203,6 +1708,10 @@ main {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+
+  .hero__scroll-cue::after {
+    animation: none;
+  }
 }
 
 /* Debug frame-rate readout in explore and flight mode. */
@@ -1215,6 +1724,7 @@ main {
   font:
     10px/1.2 ui-monospace,
     monospace;
+  font-variant-numeric: tabular-nums;
   color: rgb(255 255 255 / 0.6);
   background: rgb(0 0 0 / 0.35);
   pointer-events: none;

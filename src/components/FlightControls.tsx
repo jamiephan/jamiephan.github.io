@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { formatScientific, toRealSpeed } from "../scene/units.ts";
 import { HoldButton, RollIcon } from "./HoldButton.tsx";
+import { ShortcutKey } from "./ShortcutKey.tsx";
 
 /** Subscribes to the flight speed (world units per second); returns an unsubscribe. */
 export type SpeedSubscription = (listener: (unitsPerSecond: number) => void) => () => void;
@@ -74,9 +75,11 @@ export function FlightControls({
         ref={endRef}
         type="button"
         className="button button--primary corner-button"
+        aria-keyshortcuts="F Escape"
         onClick={onEnd}
       >
         End flight
+        <ShortcutKey>Esc</ShortcutKey>
       </button>
       {vr && (
         <button

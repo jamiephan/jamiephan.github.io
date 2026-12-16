@@ -20,7 +20,7 @@ export interface ProseSection extends SectionBase {
 
 export interface SkillsSection extends SectionBase {
   kind: "skills";
-  skills: { category: string; items: string }[];
+  skills: { category: string; items: string[] }[];
 }
 
 export interface ProjectsSection extends SectionBase {
@@ -89,58 +89,107 @@ export const sections: Section[] = [
     skills: [
       {
         category: "Languages",
-        items: "TypeScript, JavaScript, Java, Python, C#, C++, SQL, Bash, PowerShell",
+        items: [
+          "TypeScript",
+          "JavaScript",
+          "Java",
+          "Python",
+          "C#",
+          "C++",
+          "SQL",
+          "Bash",
+          "PowerShell",
+        ],
       },
       {
         category: "Java & Spring",
-        items:
-          "Spring Boot, Spring MVC, Spring Data JPA, Spring Security, Hibernate, Maven, Gradle, JUnit",
+        items: [
+          "Spring Boot",
+          "Spring MVC",
+          "Spring Data JPA",
+          "Spring Security",
+          "Hibernate",
+          "Maven",
+          "Gradle",
+          "JUnit",
+        ],
       },
       {
         category: "Node.js & TypeScript",
-        items:
-          "Node.js, Express, Hono, Next.js, Node-API (N-API) native addons, npm package publishing",
+        items: [
+          "Node.js",
+          "Express",
+          "Hono",
+          "Next.js",
+          "Node-API native addons",
+          "npm publishing",
+        ],
       },
       {
         category: "Front end",
-        items:
-          "React, Vite, Three.js, HTML, CSS, responsive design, accessibility (WCAG), web performance",
+        items: [
+          "React",
+          "Vite",
+          "Three.js",
+          "HTML",
+          "CSS",
+          "Responsive design",
+          "Accessibility (WCAG)",
+          "Web performance",
+        ],
       },
       {
         category: "Desktop",
-        items: "Electron, cross-platform installers and auto-updating release pipelines",
+        items: ["Electron", "Cross-platform installers", "Auto-updating releases"],
       },
       {
         category: "APIs & architecture",
-        items:
-          "RESTful API design, microservices, serverless functions, JSON / XML / YAML data processing",
+        items: ["REST API design", "Microservices", "Serverless functions", "JSON / XML / YAML"],
       },
       {
         category: "Databases & caching",
-        items: "MySQL, PostgreSQL, SQLite, MongoDB, Redis",
+        items: ["MySQL", "PostgreSQL", "SQLite", "MongoDB", "Redis"],
       },
       {
         category: "DevOps & cloud",
-        items:
-          "Docker, Kubernetes, Cloudflare Workers, GitHub Actions, CI/CD pipelines, infrastructure automation",
+        items: [
+          "Docker",
+          "Kubernetes",
+          "Cloudflare Workers",
+          "GitHub Actions",
+          "CI/CD pipelines",
+          "Infrastructure automation",
+        ],
       },
       {
         category: "Testing & quality",
-        items: "Unit and integration testing (JUnit, Vitest), linting, type checking, code review",
+        items: [
+          "Unit & integration testing",
+          "JUnit",
+          "Vitest",
+          "Linting",
+          "Type checking",
+          "Code review",
+        ],
       },
       {
         category: "Platforms",
-        items:
-          "Linux and Windows administration, shell scripting (Bash, PowerShell, batch), virtualisation",
+        items: ["Linux", "Windows administration", "Bash, PowerShell & batch", "Virtualisation"],
       },
       {
         category: "Networking & identity",
-        items:
-          "Firewalls, gateways, reverse proxies, DNS, Kerberos, Active Directory, Microsoft Entra ID",
+        items: [
+          "Firewalls & gateways",
+          "Reverse proxies",
+          "DNS",
+          "Kerberos",
+          "Active Directory",
+          "Microsoft Entra ID",
+        ],
       },
       {
         category: "Tools & practices",
-        items: "Git, GitHub, Agile delivery, technical documentation, automation-first workflows",
+        items: ["Git", "GitHub", "Agile delivery", "Technical documentation", "Automation-first"],
       },
     ],
   },

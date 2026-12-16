@@ -118,6 +118,15 @@ export function App() {
             <span className="hero__name">{site.name}</span>
           </h1>
           <p className="hero__tagline">{site.tagline}</p>
+          <nav className="hero__links" aria-label="Contact and profiles">
+            <a href={site.links.github}>GitHub</a>
+            <a href={site.links.linkedin}>LinkedIn</a>
+            <a href={site.links.blog}>Blog</a>
+            <a href={site.links.email}>Email</a>
+          </nav>
+          <span className="hero__scroll-cue" aria-hidden="true">
+            Scroll
+          </span>
         </header>
 
         <main>
@@ -126,6 +135,8 @@ export function App() {
               key={section.id}
               section={section}
               align={index % 2 === 0 ? "start" : "end"}
+              index={index}
+              total={sections.length}
             />
           ))}
         </main>

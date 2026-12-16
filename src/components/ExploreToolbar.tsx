@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type PointerEvent } from "react";
 import { BODIES, type BodyId } from "../scene/bodies.ts";
 import { HoldButton, RollIcon } from "./HoldButton.tsx";
+import { ShortcutKey } from "./ShortcutKey.tsx";
 
 export interface ZoomControls {
   /** Begin a continuous zoom while a button is held: +1 in, -1 out. */
@@ -86,18 +87,22 @@ export function ExploreToolbar({
         ref={exitRef}
         type="button"
         className="button button--primary corner-button corner-button--start"
+        aria-keyshortcuts="Escape"
         onClick={onExit}
       >
         Back to page
+        <ShortcutKey>Esc</ShortcutKey>
       </button>
       {/* Same spot as "End flight", so the two swap places. */}
       <button
         type="button"
         className="button corner-button"
         disabled={locked}
+        aria-keyshortcuts="F"
         onClick={onStartFlight}
       >
         Flight mode
+        <ShortcutKey>F</ShortcutKey>
       </button>
 
       <fieldset ref={pickerRef} className="focus-picker" disabled={locked}>
@@ -138,24 +143,38 @@ export function ExploreToolbar({
       </label>
 
       <div className="explore-actions">
-        <HoldButton
-          className="button--icon explore-roll"
-          label="Roll left"
-          icon={<RollIcon direction={-1} />}
+        {/* Paired controls read as one segmented control each. */}
+        <fieldset className="button-group">
+          <legend className="visually-hidden">Roll</legend>
+          <HoldButton
+            className="button--icon explore-roll"
+            label="Roll left"
+            icon={<RollIcon direction={-1} />}
+            disabled={locked}
+            onChange={onRollLeft}
+          />
+          <HoldButton
+            className="button--icon explore-roll"
+            label="Roll right"
+            icon={<RollIcon direction={1} />}
+            disabled={locked}
+            onChange={onRollRight}
+          />
+        </fieldset>
+        <fieldset className="button-group">
+          <legend className="visually-hidden">Zoom</legend>
+          <ZoomButton zoom={zoom} direction={-1} label="Zoom out" disabled={locked} />
+          <ZoomButton zoom={zoom} direction={1} label="Zoom in" disabled={locked} />
+        </fieldset>
+        <button
+          type="button"
+          className="button"
           disabled={locked}
-          onChange={onRollLeft}
-        />
-        <HoldButton
-          className="button--icon explore-roll"
-          label="Roll right"
-          icon={<RollIcon direction={1} />}
-          disabled={locked}
-          onChange={onRollRight}
-        />
-        <ZoomButton zoom={zoom} direction={-1} label="Zoom out" disabled={locked} />
-        <ZoomButton zoom={zoom} direction={1} label="Zoom in" disabled={locked} />
-        <button type="button" className="button" disabled={locked} onClick={onReset}>
+          aria-keyshortcuts="R"
+          onClick={onReset}
+        >
           Reset
+          <ShortcutKey>R</ShortcutKey>
         </button>
         <button type="button" className="button" onClick={onHelp}>
           Controls
