@@ -204,6 +204,10 @@ kbd {
    * Revealed like a spotlight opening out from the hero glow to the edges. The mask is dropped
    * once it's done (`data-revealed`, set on animationend) so the canvas isn't masked every frame
    * afterwards.
+   *
+   * The radius eases out (fast open, long settle) and the scene settles from a slight zoom as it
+   * goes, like a lens pulling back. A quicker fade keeps the centre from popping in at full
+   * brightness.
    */
   &[data-status="ready"] {
     opacity: 1;
@@ -212,7 +216,9 @@ kbd {
       #000 calc(var(--spotlight) * 0.55),
       transparent var(--spotlight)
     );
-    animation: space-spotlight 2.8s ease-in-out both;
+    animation:
+      space-spotlight 2.4s cubic-bezier(0.16, 1, 0.3, 1) both,
+      space-fade-in 0.9s ease-out both;
   }
 
   &[data-revealed] {
@@ -237,12 +243,24 @@ kbd {
   initial-value: 0px;
 }
 
+/*
+ * 110vmax: the solid core (55%) just clears the farthest corner from the centre (~60vmax, in both
+ * landscape and portrait), so there is no dead time at the end before the mask is dropped.
+ */
 @keyframes space-spotlight {
   from {
     --spotlight: 0px;
+    scale: 1.06;
   }
   to {
-    --spotlight: 130vmax;
+    --spotlight: 110vmax;
+    scale: 1;
+  }
+}
+
+@keyframes space-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -784,15 +802,20 @@ main {
   border-radius: 999px;
   cursor: pointer;
   transition:
-    color 300ms,
-    border-color 300ms,
-    box-shadow 300ms;
+    color 150ms,
+    border-color 150ms,
+    box-shadow 150ms,
+    scale 100ms ease-out;
 
   &:hover,
   &:focus-visible {
     color: var(--color-text);
     border-color: rgb(127 249 255 / 0.6);
     box-shadow: var(--glow-cyan);
+  }
+
+  &:active {
+    scale: 0.96;
   }
 }
 
@@ -817,6 +840,7 @@ main {
     border-color 150ms,
     box-shadow 150ms,
     filter 150ms,
+    opacity 150ms,
     scale 100ms ease-out;
 
   @media (hover: hover) {
@@ -897,6 +921,11 @@ a.button {
   & > .button:hover,
   & > .button:focus-visible {
     z-index: 1;
+  }
+
+  /* Halves of a joined pill don't shrink on their own (it would split the seam); darken only. */
+  & > .button:active {
+    scale: 1;
   }
 
   & > .button:not(:first-of-type) {
@@ -986,7 +1015,6 @@ a.button--primary:hover {
 .explore-controls :is(.button:disabled, .focus-picker:disabled, .sun-control:has(:disabled)) {
   opacity: 0.45;
   pointer-events: none;
-  transition: opacity 150ms;
 }
 
 /*
@@ -1042,6 +1070,7 @@ a.button--primary:hover {
   border: 1px solid var(--control-border);
   border-radius: 999px;
   box-shadow: var(--control-highlight);
+  transition: opacity 150ms;
 }
 
 /* Each chip is a button in all but markup: same type, hover ring and accent fill. */
@@ -1066,10 +1095,13 @@ a.button--primary:hover {
     filter 150ms,
     scale 100ms ease-out;
 
-  /* The radio stays in the accessibility tree and keeps native arrow-key behaviour. */
+  /*
+   * The radio stays in the accessibility tree and keeps native arrow-key behaviour. It reaches
+   * out over the pill's edge and half of each gap, so no tap falls between chips.
+   */
   & input {
     position: absolute;
-    inset: 0;
+    inset: calc(-1 * var(--control-inset)) -0.125rem;
     margin: 0;
     opacity: 0;
     cursor: inherit;
@@ -1126,7 +1158,8 @@ a.button--primary:hover {
   box-shadow: var(--control-highlight);
   transition:
     border-color 150ms,
-    box-shadow 150ms;
+    box-shadow 150ms,
+    opacity 150ms;
 
   @media (hover: hover) {
     &:hover {
@@ -1196,7 +1229,7 @@ a.button--primary:hover {
 .sun-control__value {
   flex: none;
   /* Fixed width so the slider doesn't shift as the number changes. */
-  min-inline-size: 3.5ch;
+  min-inline-size: 5ch;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   text-align: end;
@@ -1467,6 +1500,7 @@ a.button--primary:hover {
   padding: 0.3rem 0.85rem;
   font-size: 0.8rem;
   text-align: center;
+  text-wrap: balance;
   color: var(--color-muted);
   background: var(--control-surface);
   border: 1px solid var(--control-border);
@@ -1499,6 +1533,31 @@ a.button--primary:hover {
       border-color: var(--control-border-hover);
       box-shadow: var(--control-highlight), var(--glow-cyan);
     }
+  }
+}
+
+/* Tucking the tips away and bringing them back cross-fades rather than popping. */
+.flight-controls__hints {
+  transition: opacity 300ms cubic-bezier(0.2, 0, 0, 1);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.flight-controls__info {
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms,
+    opacity 300ms cubic-bezier(0.2, 0, 0, 1),
+    scale 300ms cubic-bezier(0.2, 0, 0, 1),
+    filter 300ms cubic-bezier(0.2, 0, 0, 1);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.25;
+    filter: blur(4px);
   }
 }
 
@@ -1711,6 +1770,12 @@ a.button--primary:hover {
 
   .hero__scroll-cue::after {
     animation: none;
+  }
+
+  /* No spotlight or zoom, but a gentle fade rather than the scene cutting in. */
+  .space[data-status="ready"]:not([data-revealed]) {
+    mask-image: none;
+    animation: space-fade-in 600ms ease-out both !important;
   }
 }
 

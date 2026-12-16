@@ -63,7 +63,8 @@ export function ExploreToolbar({
       ?.scrollIntoView({
         block: "nearest",
         inline: "center",
-        behavior: "smooth",
+        // Script scrolling ignores the CSS reduced-motion rule, so check it here.
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       });
   }, [focused]);
 
